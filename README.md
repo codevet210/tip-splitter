@@ -1,32 +1,40 @@
-# Tip Splitter
+# Bill Splitter
 
-A small web app that works out the tip and splits a bill between people.
-Enter the bill, pick a tip, set the number of people, and see what each person pays.
-Leftover cents are spread so the shares always add up to the exact total.
+A small React app for splitting a restaurant bill fairly.
 
-Built with TypeScript, Vite, and Vitest. No runtime dependencies.
+- Add the people at the table.
+- Add each item with its price.
+- Tick who shared each item. A shared item is split evenly between them.
+- Set sales tax and tip. Both are shared in proportion to what each person ordered.
+- See exactly what each person owes. Every breakdown adds up to the bill's total to the cent.
+
+Your people and items are saved in your browser (localStorage), so a refresh keeps them.
+
+Built with React 19, TypeScript, Vite, and Vitest. The bill logic in `src/lib/bill.ts` has no UI code and is fully unit-tested.
 
 ## Scripts
 
-| Command             | What it does                          |
-| ------------------- | ------------------------------------- |
-| `npm install`       | Install dependencies                  |
-| `npm run dev`       | Start the dev server                  |
-| `npm test`          | Run the unit tests once               |
-| `npm run typecheck` | Type-check without emitting           |
-| `npm run build`     | Type-check and produce `dist/`        |
-| `npm run preview`   | Serve the production build locally    |
+| Command             | What it does                                   |
+| ------------------- | ---------------------------------------------- |
+| `npm install`       | Install dependencies                           |
+| `npm run dev`       | Start the dev server at http://localhost:3000  |
+| `npm test`          | Run the unit tests once                        |
+| `npm run typecheck` | Type-check without emitting                    |
+| `npm run build`     | Type-check and produce `dist/`                 |
+| `npm run preview`   | Serve the production build at port 3000        |
 
 ## Project layout
 
 ```
-src/calc.ts        Pure split logic (integer cents, no DOM)
-src/calc.test.ts   Unit tests for the logic
-src/main.ts        DOM wiring and rendering
-src/style.css      Styles with light and dark themes
-index.html         Page markup
-.github/workflows/ci.yml   Typecheck, test, build on every push and PR;
-                           deploys `main` to GitHub Pages
+src/lib/bill.ts          Split logic: allocation, tax, tip, totals (pure)
+src/lib/bill.test.ts     Unit tests for the logic
+src/lib/usePersistedState.ts  localStorage-backed state hook
+src/lib/format.ts        Currency formatting
+src/components/          PeopleEditor, ItemsEditor, SettingsPanel, Summary
+src/App.tsx              State and layout
+src/main.tsx             Entry point
+.github/workflows/ci.yml Typecheck, test, build on every push and PR;
+                         deploys `main` to GitHub Pages
 ```
 
 ## CI/CD
