@@ -1,6 +1,8 @@
 import { useMemo } from "react";
-import { calculateBill, type BillResult, type BillSettings, type Item, type Person } from "../lib/bill";
+import { calculateBill, type BillSettings, type Item, type Person } from "../lib/bill";
 import { formatCents } from "../lib/format";
+import { personColor } from "../lib/color";
+import { Avatar } from "./Avatar";
 
 interface Props {
   people: Person[];
@@ -9,7 +11,7 @@ interface Props {
 }
 
 export function Summary({ people, items, settings }: Props) {
-  const result: BillResult = useMemo(
+  const result = useMemo(
     () => calculateBill(people, items, settings),
     [people, items, settings],
   );
@@ -18,46 +20,60 @@ export function Summary({ people, items, settings }: Props) {
     .map((id) => items.find((i) => i.id === id)?.name)
     .filter(Boolean);
 
+  const hasTotal = result.totalCents > 0;
+
   return (
     <section className="panel summary">
-      <h2>Who pays what</h2>
+      <div className="hero">
+        <span className="hero-label">Bill total</span>
+        <strong className="hero-total">{formatCents(result.totalCents)}</strong>
+        <span className="hero-sub">
+          {formatCents(result.subtotalCents)} items · {formatCents(result.taxCents)} tax ·{" "}
+          {formatCents(result.tipCents)} tip
+        </span>
+      </div>
 
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">Person</th>
-            <th scope="col" className="num">Items</th>
-            <th scope="col" className="num">Tax</th>
-            <th scope="col" className="num">Tip</th>
-            <th scope="col" className="num">Total</th>
-          </tr>
-        </thead>
-        <tbody>
-          {result.people.map((p) => (
-            <tr key={p.id}>
-              <th scope="row">{p.name}</th>
-              <td className="num">{formatCents(p.subtotalCents)}</td>
-              <td className="num">{formatCents(p.taxCents)}</td>
-              <td className="num">{formatCents(p.tipCents)}</td>
-              <td className="num strong">{formatCents(p.totalCents)}</td>
-            </tr>
-          ))}
-        </tbody>
-        <tfoot>
-          <tr>
-            <th scope="row">Bill total</th>
-            <td className="num">{formatCents(result.subtotalCents)}</td>
-            <td className="num">{formatCents(result.taxCents)}</td>
-            <td className="num">{formatCents(result.tipCents)}</td>
-            <td className="num strong">{formatCents(result.totalCents)}</td>
-          </tr>
-        </tfoot>
-      </table>
+      {hasTotal && (
+        <div className="split-bar" role="img" aria-label="Share of the bill per person">
+          {result.people.map((p) =>
+            p.totalCents > 0 ? (
+              <span
+                key={p.id}
+                className="split-seg"
+                style={{
+                  flexGrow: p.totalCents,
+                  background: personColor(people.findIndex((x) => x.id === p.id)),
+                }}
+                title={`${p.name}: ${formatCents(p.totalCents)}`}
+              />
+            ) : null,
+          )}
+        </div>
+      )}
+
+      <ul className="person-cards">
+        {result.people.map((p) => {
+          const index = people.findIndex((x) => x.id === p.id);
+          return (
+            <li key={p.id} className="person-card">
+              <Avatar name={p.name} index={index} />
+              <div className="person-info">
+                <div className="person-name">{p.name}</div>
+                <div className="person-breakdown">
+                  {formatCents(p.subtotalCents)} items · {formatCents(p.taxCents)} tax ·{" "}
+                  {formatCents(p.tipCents)} tip
+                </div>
+              </div>
+              <div className="person-total">{formatCents(p.totalCents)}</div>
+            </li>
+          );
+        })}
+      </ul>
+
+      {people.length === 0 && <p className="muted">Add people to see the split.</p>}
 
       {unassignedNames.length > 0 && (
-        <p className="warn">
-          Not included yet: {unassignedNames.join(", ")}
-        </p>
+        <p className="warn">Not included yet: {unassignedNames.join(", ")}</p>
       )}
     </section>
   );

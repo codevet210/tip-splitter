@@ -1,6 +1,7 @@
-import { useState, type FormEvent } from "react";
+import { useState, type CSSProperties, type FormEvent } from "react";
 import { parseDollarsToCents, type Item, type Person } from "../lib/bill";
 import { formatCents } from "../lib/format";
+import { personColor } from "../lib/color";
 
 interface Props {
   people: Person[];
@@ -35,7 +36,13 @@ export function ItemsEditor({
     <section className="panel">
       <h2>Items</h2>
 
-      {items.length === 0 && <p className="muted">No items yet. Add one below.</p>}
+      {items.length === 0 && (
+        <div className="empty">
+          <div className="empty-icon" aria-hidden="true">🍕</div>
+          <p>No items yet.</p>
+          <p className="muted small">Add what you ordered, then tap the people who shared each one.</p>
+        </div>
+      )}
 
       <ul className="items">
         {items.map((item) => (
@@ -125,16 +132,18 @@ function ItemRow({ item, people, onUpdate, onRemove, onToggleAssignment }: RowPr
       </div>
 
       <div className="sharers" role="group" aria-label={`Who shared ${item.name}`}>
-        {people.map((p) => {
+        {people.map((p, i) => {
           const on = item.assignedTo.includes(p.id);
           return (
             <button
               key={p.id}
               type="button"
               className={`sharer ${on ? "on" : ""}`}
+              style={{ "--c": personColor(i) } as CSSProperties}
               aria-pressed={on}
               onClick={() => onToggleAssignment(item.id, p.id)}
             >
+              <span className="sharer-dot" aria-hidden="true" />
               {p.name}
             </button>
           );

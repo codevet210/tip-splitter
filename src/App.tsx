@@ -107,8 +107,14 @@ export default function App() {
   return (
     <div className="page">
       <header className="app-header">
-        <h1>Bill Splitter</h1>
-        <button type="button" className="link-btn" onClick={reset}>
+        <div className="brand">
+          <span className="brand-mark" aria-hidden="true">🧾</span>
+          <div>
+            <h1>Bill Splitter</h1>
+            <p className="tagline">Split the check, not the friendship.</p>
+          </div>
+        </div>
+        <button type="button" className="btn-ghost" onClick={reset}>
           Start over
         </button>
       </header>

@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import type { Person } from "../lib/bill";
+import { Avatar } from "./Avatar";
 
 interface Props {
   people: Person[];
@@ -22,11 +23,16 @@ export function PeopleEditor({ people, maxPeople, onAdd, onRemove }: Props) {
 
   return (
     <section className="panel">
-      <h2>People</h2>
+      <div className="panel-head">
+        <h2>People</h2>
+        <span className="count">{people.length}</span>
+      </div>
+
       <ul className="chips">
-        {people.map((p) => (
+        {people.map((p, i) => (
           <li key={p.id} className="chip">
-            <span>{p.name}</span>
+            <Avatar name={p.name} index={i} size="sm" />
+            <span className="chip-name">{p.name}</span>
             <button
               type="button"
               className="icon-btn"
@@ -39,17 +45,18 @@ export function PeopleEditor({ people, maxPeople, onAdd, onRemove }: Props) {
           </li>
         ))}
       </ul>
+
       <form className="inline-form" onSubmit={submit}>
         <input
           type="text"
-          placeholder={full ? `Limit of ${maxPeople} reached` : "Add a name"}
+          placeholder={full ? `Limit of ${maxPeople} reached` : "Who's at the table?"}
           value={name}
           maxLength={30}
           disabled={full}
           onChange={(e) => setName(e.target.value)}
           aria-label="Person name"
         />
-        <button type="submit" disabled={full || !name.trim()}>
+        <button type="submit" className="btn-primary" disabled={full || !name.trim()}>
           Add
         </button>
       </form>
