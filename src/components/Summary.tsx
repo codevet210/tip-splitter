@@ -1,8 +1,29 @@
 import { useMemo } from "react";
-import { calculateBill, type BillSettings, type Item, type Person } from "../lib/bill";
+import {
+  calculateBill,
+  type BillResult,
+  type BillSettings,
+  type Item,
+  type Person,
+} from "../lib/bill";
 import { formatCents } from "../lib/format";
 import { personColor } from "../lib/color";
+import { billToCsv } from "../lib/csv";
 import { Avatar } from "./Avatar";
+
+function downloadCsv(result: BillResult) {
+  // The BOM makes Excel read non-English names correctly.
+  const blob = new Blob(["﻿", billToCsv(result)], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const date = new Date().toISOString().slice(0, 10);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `bill-split-${date}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
 
 interface Props {
   people: Person[];
@@ -75,6 +96,17 @@ export function Summary({ people, items, settings }: Props) {
       {unassignedNames.length > 0 && (
         <p className="warn">Not included yet: {unassignedNames.join(", ")}</p>
       )}
+
+      <div className="export-row">
+        <button
+          type="button"
+          className="btn-export"
+          onClick={() => downloadCsv(result)}
+          disabled={people.length === 0}
+        >
+          Export CSV
+        </button>
+      </div>
     </section>
   );
 }
